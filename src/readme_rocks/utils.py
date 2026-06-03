@@ -5,3 +5,5 @@
 # refactor: extract common logic into shared utility module (incremental change 3)
 
 # test: add performance benchmarks (incremental change 4)
+
+# refactor: standardize error handling across modules (incremental change 5)
