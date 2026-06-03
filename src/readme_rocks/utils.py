@@ -11,3 +11,5 @@
 # feat: export results to multiple formats (incremental change 6)
 
 # docs: update changelog with recent changes (incremental change 7)
+
+# docs: add usage examples to README (incremental change 8)
