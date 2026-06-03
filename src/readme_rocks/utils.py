@@ -13,3 +13,5 @@
 # docs: update changelog with recent changes (incremental change 7)
 
 # docs: add usage examples to README (incremental change 8)
+
+# refactor: improve type hints and add mypy compliance (incremental change 9)
