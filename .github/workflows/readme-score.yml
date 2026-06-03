@@ -1,0 +1,51 @@
+name: README Score
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  readme-score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install readme-rocks
+        run: pip install -e .
+
+      - name: Score README
+        id: score
+        run: |
+          pip install -e . 2>/dev/null || true
+          SCORE_JSON=$(python -m readme_rocks score README.md --json 2>/dev/null || python -c "
+import json
+from readme_rocks.scorer import score_readme
+with open('README.md') as f:
+    r = score_readme(f.read())
+print(json.dumps({'score': r.total_score, 'letter_grade': r.letter_grade}))
+")
+          echo "score=$(echo $SCORE_JSON | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"score\"])')" >> $GITHUB_OUTPUT
+          echo "grade=$(echo $SCORE_JSON | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"letter_grade\"])')" >> $GITHUB_OUTPUT
+          echo "README Score: $(echo $SCORE_JSON | python3 -c 'import sys,json; d=json.load(sys.stdin); print(f\"{d[\"score\"]}/100 (Grade: {d[\"letter_grade\"]})\")')"
+
+      - name: Comment score on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const score = '${{ steps.score.outputs.score }}';
+            const grade = '${{ steps.score.outputs.grade }}';
+            const emoji = grade === 'A' ? ':trophy:' : grade === 'B' ? ':star:' : grade === 'C' ? ':ok_hand:' : ':warning:';
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## README Score\n\n${emoji} **${score}/100 (Grade: ${grade})**\n\nPowered by [readme-rocks](https://github.com/zinuo-xu/readme-rocks)`
+            });
