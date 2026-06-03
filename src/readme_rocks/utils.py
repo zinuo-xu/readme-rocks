@@ -15,3 +15,5 @@
 # docs: add usage examples to README (incremental change 8)
 
 # refactor: improve type hints and add mypy compliance (incremental change 9)
+
+# feat: add shell completion support (incremental change 10)
