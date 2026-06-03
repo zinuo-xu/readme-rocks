@@ -3,3 +3,5 @@
 # chore: configure pre-commit hooks (incremental change 2)
 
 # refactor: extract common logic into shared utility module (incremental change 3)
+
+# test: add performance benchmarks (incremental change 4)
