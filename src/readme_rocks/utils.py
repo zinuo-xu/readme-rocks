@@ -9,3 +9,5 @@
 # refactor: standardize error handling across modules (incremental change 5)
 
 # feat: export results to multiple formats (incremental change 6)
+
+# docs: update changelog with recent changes (incremental change 7)
