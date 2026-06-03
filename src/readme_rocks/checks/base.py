@@ -103,15 +103,15 @@ def count_links(ast: list[Token]) -> int:
 
 
 def count_badges(ast: list[Token]) -> int:
-    """Count badge-like links (links to shields.io or similar)."""
+    """Count badge-like images (shields.io or similar badge images)."""
     badges = 0
     for token in ast:
         if token.type == "inline":
             for child in token.children or []:
-                if child.type == "link_open":
-                    href = child.attrs.get("href", "")
-                    if any(domain in href for domain in ["shields.io", "badge.fury.io", "codecov.io",
-                                                          "github.com/", "img.shields.io"]):
+                if child.type == "image":
+                    src = child.attrs.get("src", "") or ""
+                    if any(domain in src for domain in ["shields.io", "badge.fury.io", "img.shields.io",
+                                                         "badgen.net", "github.com"]):
                         badges += 1
     return badges
 
