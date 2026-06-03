@@ -1,0 +1,69 @@
+# readme-rocks GitHub Action
+name: "README Score"
+description: "Score your repository's README for quality and best practices"
+author: "Zinuo Xu"
+
+branding:
+  icon: "book-open"
+  color: "blue"
+
+inputs:
+  readme-path:
+    description: "Path to the README file"
+    required: false
+    default: "README.md"
+  github-token:
+    description: "GitHub token for API access"
+    required: false
+    default: ${{ github.token }}
+  fail-below:
+    description: "Fail the workflow if score is below this grade (A, B, C, D, F)"
+    required: false
+    default: "F"
+  verbose:
+    description: "Enable verbose output"
+    required: false
+    default: "false"
+
+outputs:
+  score:
+    description: "Numerical README score (0-100)"
+  grade:
+    description: "Letter grade (A, B, C, D, F)"
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Install readme-rocks"
+      shell: bash
+      run: pip install readme-rocks
+
+    - name: "Score the README"
+      id: score
+      shell: bash
+      run: |
+        SCORE_JSON=$(readme-rocks score "${{ inputs.readme-path }}" --json)
+        SCORE=$(echo "$SCORE_JSON" | python3 -c "import sys,json; print(json.load(sys.stdin)['score'])")
+        GRADE=$(echo "$SCORE_JSON" | python3 -c "import sys,json; print(json.load(sys.stdin)['letter_grade'])")
+        echo "score=$SCORE" >> $GITHUB_OUTPUT
+        echo "grade=$GRADE" >> $GITHUB_OUTPUT
+        echo "README Score: $SCORE/100 (Grade: $GRADE)"
+
+    - name: "Check minimum grade"
+      shell: bash
+      if: inputs.fail-below != 'F'
+      run: |
+        GRADE="${{ steps.score.outputs.grade }}"
+        MIN_GRADE="${{ inputs.fail-below }}"
+        GRADE_ORDER="F D C B A"
+        g_idx=-1; m_idx=-1; idx=0
+        for g in $GRADE_ORDER; do
+          [ "$g" = "$GRADE" ] && g_idx=$idx
+          [ "$g" = "$MIN_GRADE" ] && m_idx=$idx
+          idx=$((idx+1))
+        done
+        if [ $g_idx -lt $m_idx ] 2>/dev/null; then
+          echo "::error::README score grade $GRADE is below minimum $MIN_GRADE"
+          exit 1
+        fi
+        echo "README grade $GRADE meets minimum $MIN_GRADE"
