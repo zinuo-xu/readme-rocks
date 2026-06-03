@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "readme-rocks"
+version = "0.1.0"
+description = "Analyze, score, and generate stellar GitHub READMEs"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Zinuo Xu", email = "zinuo.xu@example.com"},
+]
+keywords = ["readme", "github", "scoring", "quality"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Documentation",
+]
+dependencies = [
+    "click>=8.1",
+    "rich>=13.0",
+    "PyGithub>=2.0",
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+]
+optional-dependencies = {dev = ["pytest>=7.0", "pytest-cov>=4.0", "pytest-mock>=3.0"]}
+
+[project.urls]
+Homepage = "https://github.com/zinuo-xu/readme-rocks"
+Repository = "https://github.com/zinuo-xu/readme-rocks"
+Changelog = "https://github.com/zinuo-xu/readme-rocks/blob/main/CHANGELOG.md"
+
+[project.scripts]
+readme-rocks = "readme_rocks.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["readme_rocks*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
