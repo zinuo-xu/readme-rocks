@@ -7,3 +7,5 @@
 # test: add performance benchmarks (incremental change 4)
 
 # refactor: standardize error handling across modules (incremental change 5)
+
+# feat: export results to multiple formats (incremental change 6)
